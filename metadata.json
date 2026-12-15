@@ -1,0 +1,6 @@
+{
+  "name": "서울원광초등학교 AI·에듀테크 활용 약속",
+  "description": "초등학생이 디벗으로 보물섬을 탐험하며 5대 핵심 가치를 익히고 AI·에듀테크 활용 다짐서를 완성하는 웹앱입니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

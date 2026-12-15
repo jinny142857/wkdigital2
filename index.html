@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>서울원광초등학교 AI·에듀테크 활용 약속</title>
+    <meta name="description" content="초등학생이 디벗으로 보물섬을 탐험하며 5대 핵심 가치를 익히고 AI·에듀테크 활용 다짐서를 완성하는 웹앱입니다." />
+    <meta property="og:title" content="서울원광초등학교 AI·에듀테크 활용 약속" />
+    <meta property="og:description" content="초등학생이 디벗으로 보물섬을 탐험하며 5대 핵심 가치를 익히고 AI·에듀테크 활용 다짐서를 완성하는 웹앱입니다." />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app-shell">
+      <!-- 전체 소리 켜짐/꺼짐 버튼 (단 하나) -->
+      <button type="button" id="btn-sound-toggle" class="sound-toggle-btn is-on" aria-pressed="true" aria-label="전체 소리 켜짐/꺼짐 전환">
+        <svg class="sound-icon sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg class="sound-icon sound-icon-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <span id="sound-toggle-label">소리 켜짐</span>
+      </button>
+
+      <!-- 상단 고정 바: 탐험 화면(만화·설명·미션·약속·배지)에서 표시 -->
+      <header id="top-bar" class="top-bar hidden" aria-label="탐험 진행 상태와 내 보물함">
+        <div class="top-bar-brand">
+          <button type="button" id="btn-home-nav" class="brand-home-btn" title="처음 화면으로 돌아가기">
+            <span class="emblem-slot emblem-slot-sm" data-emblem-slot></span>
+            <span class="brand-text-group">
+              <span class="brand-school" data-school-name>서울원광초등학교</span>
+              <span class="brand-title" data-app-title>〔AI·에듀테크 활용 약속〕</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="treasure-dock" aria-label="내 보물함">
+          <span class="treasure-dock-label">내 보물함</span>
+          <div id="treasure-slots" class="treasure-slots"></div>
+        </div>
+      </header>
+
+      <!-- 메인 단일 뷰포트 무대 -->
+      <main id="stage" class="stage">
+        <!-- 0. 시작 화면 -->
+        <section id="screen-start" class="screen active" aria-labelledby="start-app-title">
+          <div class="start-card">
+            <div class="start-school-row">
+              <div class="emblem-slot emblem-slot-md" data-emblem-slot></div>
+              <span class="start-school-name" data-school-name>서울원광초등학교</span>
+            </div>
+
+            <div class="start-heading">
+              <h1 id="start-app-title" class="start-title" data-app-title>〔AI·에듀테크 활용 약속〕</h1>
+              <p id="start-subtitle" class="start-subtitle"></p>
+            </div>
+
+            <!-- 5개 보물섬 탐험 지도 -->
+            <div id="map-board" class="map-board" aria-label="다섯 개의 보물섬 지도">
+              <img id="start-map-bg" class="map-bg-img" alt="다섯 개의 보물섬 탐험 지도" referrerpolicy="no-referrer" />
+              <div id="start-island-nodes" class="island-nodes"></div>
+            </div>
+
+            <div class="start-actions">
+              <button type="button" id="btn-view-sample-cert" class="btn btn-secondary btn-start-sub">
+                📜 서약서 예시 보기
+              </button>
+              <button type="button" id="btn-start-adventure" class="btn btn-primary btn-xl">
+                탐험 시작하기
+              </button>
+              <button type="button" id="btn-view-stickers" class="btn btn-secondary btn-start-sub">
+                🏷️ 스티커 모음
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- A. 만화 화면 (만화 데이터가 채워졌을 때만 자동 활성화) -->
+        <section id="screen-comic" class="screen" aria-labelledby="comic-island-title">
+          <div class="content-card comic-card">
+            <div class="card-header">
+              <div class="card-kicker-row">
+                <span id="comic-island-title" class="island-tag"></span>
+                <span class="step-trail" id="comic-step-trail"></span>
+              </div>
+              <h2 class="card-title">이야기 만화</h2>
+            </div>
+
+            <div class="comic-stage">
+              <div class="comic-frame">
+                <img id="comic-panel-img" class="comic-panel-img" alt="" referrerpolicy="no-referrer" />
+                <div id="comic-bubble" class="comic-bubble hidden" aria-live="polite"></div>
+                <div id="comic-start-overlay" class="comic-start-overlay hidden">
+                  <button type="button" id="btn-comic-start-audio" class="btn btn-primary btn-xl comic-start-btn">
+                    <svg class="comic-start-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                    <span>소리 켜고 보기</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="comic-progress-wrap" aria-label="만화 진행 바">
+              <div class="comic-progress-track">
+                <div id="comic-progress-fill" class="comic-progress-fill"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- B. 핵심 가치 설명 화면 -->
+        <section id="screen-description" class="screen" aria-labelledby="desc-value-title">
+          <div class="content-card">
+            <div class="card-header">
+              <div class="card-kicker-row">
+                <span id="desc-island-title" class="island-tag"></span>
+                <span class="step-trail" id="desc-step-trail"></span>
+              </div>
+              <h2 id="desc-value-title" class="card-title">핵심 가치 알아보기</h2>
+            </div>
+
+            <div class="desc-body">
+              <div id="desc-badge-preview" class="badge-preview-lg"></div>
+              <div class="desc-text-box">
+                <p id="desc-text" class="desc-text"></p>
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <button type="button" id="btn-desc-prev" class="btn btn-secondary">← 이전으로</button>
+              <button type="button" id="btn-desc-next" class="btn btn-primary">약속하러 가기 →</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- C. 상황 미션 화면 (모의 디벗 화면 체험, 미션 데이터가 채워졌을 때만 자동 활성화) -->
+        <section id="screen-mission" class="screen" aria-labelledby="mission-title">
+          <div class="content-card mission-card">
+            <div class="card-header mission-header">
+              <div>
+                <div class="card-kicker-row">
+                  <span id="mission-island-title" class="island-tag"></span>
+                  <span class="step-trail" id="mission-step-trail"></span>
+                </div>
+                <h2 id="mission-title" class="card-title">보물섬 상황 미션</h2>
+              </div>
+              <div class="mission-desc-pill" id="mission-desc-banner">
+                <div id="mission-badge-preview" class="badge-preview-xs"></div>
+                <p id="mission-desc-text" class="mission-desc-text"></p>
+              </div>
+            </div>
+
+            <div class="mission-device">
+              <div class="mission-device-bar">
+                <div class="device-dots" aria-hidden="true">
+                  <span class="device-dot dot-rose"></span>
+                  <span class="device-dot dot-amber"></span>
+                  <span class="device-dot dot-mint"></span>
+                </div>
+                <span id="mission-device-title" class="mission-device-title"></span>
+                <span id="mission-progress-chip" class="mission-progress-chip" aria-live="polite"></span>
+              </div>
+
+              <div class="mission-device-screen">
+                <div class="mission-prompt-box">
+                  <p id="mission-situation" class="mission-situation"></p>
+                  <p id="mission-instruction" class="mission-instruction"></p>
+                </div>
+
+                <div id="mission-workspace" class="mission-workspace"></div>
+
+                <div id="mission-feedback" class="mission-feedback" aria-live="polite"></div>
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <button type="button" id="btn-mission-prev" class="btn btn-secondary">← 만화 다시 보기</button>
+              <button type="button" id="btn-mission-next" class="btn btn-primary" disabled>약속하러 가기 →</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- D. 가치 설명 + 약속 체크 통합 화면 -->
+        <section id="screen-pledge" class="screen" aria-labelledby="pledge-heading">
+          <div class="content-card pledge-combined-card">
+            <div class="card-header pledge-header">
+              <div>
+                <div class="card-kicker-row">
+                  <span id="pledge-island-title" class="island-tag"></span>
+                  <span class="step-trail" id="pledge-step-trail"></span>
+                </div>
+                <h2 id="pledge-heading" class="card-title">약속을 하나씩 눌러 체크해요</h2>
+              </div>
+              <div class="pledge-counter" id="pledge-counter" aria-live="polite">0 / 3 완료</div>
+            </div>
+
+            <div class="pledge-desc-banner">
+              <div id="pledge-badge-preview" class="badge-preview-sm"></div>
+              <p id="pledge-desc-text" class="pledge-desc-text"></p>
+            </div>
+
+            <div id="pledge-list" class="pledge-list" role="group" aria-label="약속 체크 목록"></div>
+
+            <div class="card-footer">
+              <button type="button" id="btn-pledge-prev" class="btn btn-secondary">← 이전으로</button>
+              <div class="footer-right-group">
+                <span id="pledge-hint" class="footer-hint">3가지를 모두 체크하면 보물상자가 열려요</span>
+                <button type="button" id="btn-pledge-next" class="btn btn-treasure" disabled>보물상자 열기</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- E. 보물상자 열림 & 배지 획득 화면 -->
+        <section id="screen-badge" class="screen" aria-labelledby="badge-congrats-title">
+          <div class="content-card badge-celebration-card">
+            <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+            <div class="badge-celebration-center">
+              <div class="chest-stage" id="chest-stage">
+                <div class="chest-aura" aria-hidden="true"></div>
+                <img id="chest-img" class="chest-img" alt="열린 보물상자" referrerpolicy="no-referrer" />
+
+                <!-- 떠오르는 배지 -->
+                <div id="earned-badge-hero" class="earned-badge-hero"></div>
+              </div>
+
+              <p id="badge-island-label" class="badge-island-label"></p>
+              <h2 id="badge-congrats-title" class="badge-congrats-title"></h2>
+              <p id="badge-sub-message" class="badge-sub-message">내 보물함에 소중한 배지가 채워졌어요!</p>
+            </div>
+
+            <div class="card-footer badge-footer">
+              <button type="button" id="btn-badge-next" class="btn btn-primary btn-xl"></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 끝. 황금 테두리 가로형 다짐서 화면 -->
+        <section id="screen-certificate" class="screen" aria-labelledby="cert-main-title">
+          <div class="cert-workspace">
+            <!-- 상장 본체 (황금 테두리 가로 상장형) -->
+            <div id="cert-card" class="cert-frame">
+              <div class="cert-inner-border">
+                <!-- 상장 헤더 -->
+                <div class="cert-header">
+                  <div class="cert-school-lockup">
+                    <div class="emblem-slot emblem-slot-sm" data-emblem-slot></div>
+                    <span class="cert-school-name" data-school-name>서울원광초등학교</span>
+                  </div>
+                  <div class="cert-title-group">
+                    <h2 id="cert-main-title" class="cert-title">AI·에듀테크 활용 다짐서</h2>
+                    <p class="cert-subtitle" data-app-title>〔AI·에듀테크 활용 약속〕</p>
+                  </div>
+                  <div id="cert-badges-row" class="cert-badges-row" aria-label="모은 보물 배지 5개"></div>
+                </div>
+
+                <!-- 상장 본문: 좌측 약속한 모든 내용 / 우측 이름·서명·인장 -->
+                <div class="cert-body">
+                  <div class="cert-pledges-panel">
+                    <p id="cert-intro-text" class="cert-intro-text"></p>
+                    <div id="cert-all-pledges" class="cert-all-pledges"></div>
+                  </div>
+
+                  <div class="cert-sign-panel">
+                    <div class="cert-date-row">
+                      <span class="cert-label">다짐한 날</span>
+                      <span id="cert-date" class="cert-date-value"></span>
+                    </div>
+
+                    <div class="cert-field">
+                      <label for="student-name" class="cert-label">다짐하는 어린이 이름</label>
+                      <input
+                        id="student-name"
+                        type="text"
+                        class="cert-name-input"
+                        placeholder="이름을 입력하세요"
+                        maxlength="14"
+                        autocomplete="off"
+                      />
+                    </div>
+
+                    <div class="cert-field cert-sign-field">
+                      <div class="cert-sign-label-row">
+                        <label for="signature-pad" class="cert-label">손글씨 서명</label>
+                        <button type="button" id="btn-clear-sign" class="btn-text-small">서명 지우기</button>
+                      </div>
+                      <div class="signature-box">
+                        <canvas id="signature-pad" class="signature-pad"></canvas>
+                        <span id="signature-placeholder" class="signature-placeholder">여기에 손가락이나 마우스로 서명해요</span>
+                      </div>
+                    </div>
+
+                    <div class="cert-seal-row">
+                      <div id="cert-seal" class="cert-seal"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 하단 실행 버튼 바 -->
+            <div class="cert-actions">
+              <button type="button" id="btn-cert-back" class="btn btn-secondary">← 마지막 섬으로</button>
+              <div class="cert-actions-center">
+                <span id="cert-status-msg" class="cert-status-msg" aria-live="polite"></span>
+                <button type="button" id="btn-download-png" class="btn btn-treasure btn-lg">PNG로 내려받기</button>
+              </div>
+              <button type="button" id="btn-restart" class="btn btn-ghost">처음부터 다시하기</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 참고 1. 서약서 예시 보기 화면 -->
+        <section id="screen-sample-cert" class="screen" aria-labelledby="sample-cert-title">
+          <div class="cert-workspace">
+            <div class="sample-cert-banner">
+              <span class="sample-cert-pill">📜 완성 다짐서(서약서) 예시 미리보기</span>
+              <span class="sample-cert-note">다섯 개의 보물섬 탐험을 모두 마치면 나만의 이름과 서명이 들어간 다짐서를 저장할 수 있어요!</span>
+            </div>
+
+            <div class="cert-frame">
+              <div class="cert-inner-border">
+                <div class="cert-header">
+                  <div class="cert-school-lockup">
+                    <div class="emblem-slot emblem-slot-sm" data-emblem-slot></div>
+                    <span class="cert-school-name" data-school-name>서울원광초등학교</span>
+                  </div>
+                  <div class="cert-title-group">
+                    <h2 id="sample-cert-title" class="cert-title">AI·에듀테크 활용 다짐서</h2>
+                    <p class="cert-subtitle" data-app-title>〔AI·에듀테크 활용 약속〕</p>
+                  </div>
+                  <div id="sample-cert-badges-row" class="cert-badges-row" aria-label="예시 보물 배지 5개"></div>
+                </div>
+
+                <div class="cert-body">
+                  <div class="cert-pledges-panel">
+                    <p id="sample-cert-intro-text" class="cert-intro-text"></p>
+                    <div id="sample-cert-all-pledges" class="cert-all-pledges"></div>
+                  </div>
+
+                  <div class="cert-sign-panel">
+                    <div class="cert-date-row">
+                      <span class="cert-label">다짐한 날</span>
+                      <span id="sample-cert-date" class="cert-date-value"></span>
+                    </div>
+
+                    <div class="cert-field">
+                      <span class="cert-label">다짐하는 어린이 이름</span>
+                      <div class="cert-name-input sample-name-display">김지우</div>
+                    </div>
+
+                    <div class="cert-field cert-sign-field">
+                      <div class="cert-sign-label-row">
+                        <span class="cert-label">손글씨 서명</span>
+                        <span class="sample-sign-tag">예시 서명</span>
+                      </div>
+                      <div class="signature-box sample-signature-box" aria-label="예시 손글씨 서명">
+                        <svg class="sample-signature-svg" viewBox="0 0 280 96" fill="none" aria-hidden="true">
+                          <path d="M36 40 C54 24, 72 28, 70 46 C68 62, 48 68, 42 54 M76 26 L78 70 M64 74 C76 70, 92 70, 96 78" stroke="#0F172A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                          <path d="M114 38 C128 24, 146 28, 140 46 C134 62, 114 60, 112 46 M142 46 L158 44 M156 26 L156 76" stroke="#0F172A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                          <path d="M186 34 C174 34, 170 48, 184 50 C198 52, 202 36, 188 34 M168 62 L212 60 M190 61 L190 80" stroke="#0F172A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                          <path d="M226 30 L232 22 L238 30 L246 31 L240 38 L242 46 L232 42 L222 46 L224 38 L218 31 Z" stroke="#F59E0B" stroke-width="2.5" fill="#FDE047" stroke-linejoin="round" />
+                        </svg>
+                      </div>
+                    </div>
+
+                    <div class="cert-seal-row">
+                      <div id="sample-cert-seal" class="cert-seal"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cert-actions">
+              <button type="button" id="btn-sample-back" class="btn btn-secondary">← 처음으로</button>
+              <button type="button" id="btn-sample-start" class="btn btn-primary btn-lg">이대로 탐험 시작하기 →</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 참고 2. A4 세로 스티커 모음 인쇄 화면 -->
+        <section id="screen-stickers" class="screen" aria-labelledby="sticker-screen-title">
+          <div class="sticker-workspace">
+            <div class="sticker-toolbar">
+              <button type="button" id="btn-stickers-back" class="btn btn-secondary btn-sm">← 처음으로</button>
+
+              <div class="sticker-tabs" role="tablist" aria-label="스티커 종류 선택">
+                <button type="button" id="tab-sticker-practice" class="sticker-tab is-active" role="tab" aria-selected="true" data-sticker-tab="practice">
+                  1. 실천 스티커 (30매)
+                </button>
+                <button type="button" id="tab-sticker-dibot" class="sticker-tab" role="tab" aria-selected="false" data-sticker-tab="dibot">
+                  2. 디벗 부착용 스티커 (10매)
+                </button>
+                <button type="button" id="tab-sticker-all" class="sticker-tab" role="tab" aria-selected="false" data-sticker-tab="all">
+                  모두 보기 (2장)
+                </button>
+              </div>
+
+              <button type="button" id="btn-print-stickers" class="btn btn-primary btn-sm">
+                🖨️ A4 세로 인쇄하기
+              </button>
+            </div>
+
+            <h2 id="sticker-screen-title" class="visually-hidden">AI·에듀테크 활용 약속 A4 스티커 모음</h2>
+
+            <div id="sticker-preview-area" class="sticker-preview-area" data-active-tab="practice">
+              <!-- 시트 1: 실천 스티커 (5열 × 6행 = 30매, A4 세로) -->
+              <article id="a4-sheet-practice" class="a4-sheet a4-sheet-practice">
+                <header class="a4-sheet-head">
+                  <div class="a4-sheet-title-wrap">
+                    <span class="a4-sheet-school" data-school-name>서울원광초등학교</span>
+                    <h3 class="a4-sheet-title">AI·에듀테크 활용 약속 〔실천 스티커〕</h3>
+                  </div>
+                  <span class="a4-sheet-guide">A4 세로 · 30매 (점선을 따라 오려 붙여요)</span>
+                </header>
+                <div id="practice-sticker-grid" class="practice-sticker-grid"></div>
+              </article>
+
+              <!-- 시트 2: 디벗 부착용 스티커 (2열 × 5행 = 10매, A4 세로) -->
+              <article id="a4-sheet-dibot" class="a4-sheet a4-sheet-dibot">
+                <header class="a4-sheet-head">
+                  <div class="a4-sheet-title-wrap">
+                    <span class="a4-sheet-school" data-school-name>서울원광초등학교</span>
+                    <h3 class="a4-sheet-title">AI·에듀테크 활용 약속 〔디벗 부착용 스티커〕</h3>
+                  </div>
+                  <span class="a4-sheet-guide">A4 세로 · 10매 (학년·반·번호·이름을 쓰고 오려 붙여요)</span>
+                </header>
+                <div id="dibot-sticker-grid" class="dibot-sticker-grid"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="content.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
